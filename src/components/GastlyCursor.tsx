@@ -84,6 +84,7 @@ function targetFor(px: number, py: number) {
 export function GastlyCursor() {
   const ghostRef = useRef<HTMLDivElement>(null);
   const pupilsRef = useRef<SVGGElement>(null);
+  const ballRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -102,6 +103,10 @@ export function GastlyCursor() {
     let dirty = false;
     let frame = 0;
     let last = 0;
+    // Capture animation state: while set, Gastly is pulled into the ball here.
+    let captureAt: { x: number; y: number } | null = null;
+    let capturing = false;
+    const timers: number[] = [];
 
     const tick = (now: number) => {
       const dt = last ? Math.min(now - last, 64) : 16;
@@ -114,10 +119,11 @@ export function GastlyCursor() {
         pos.x = target.x;
         pos.y = target.y;
       }
-      // Frame-rate independent easing towards the target.
-      const k = 1 - Math.pow(1 - 0.14, dt / 16.7);
-      pos.x += (target.x - pos.x) * k;
-      pos.y += (target.y - pos.y) * k;
+      // Frame-rate independent easing towards the goal (faster when captured).
+      const goal = captureAt ?? target;
+      const k = 1 - Math.pow(1 - (captureAt ? 0.3 : 0.14), dt / 16.7);
+      pos.x += (goal.x - pos.x) * k;
+      pos.y += (goal.y - pos.y) * k;
       ghost.style.transform = `translate3d(${pos.x - HALF}px, ${pos.y - HALF}px, 0)`;
 
       // Eyes follow the Pokéball.
@@ -126,7 +132,7 @@ export function GastlyCursor() {
       const d = Math.hypot(dx, dy) || 1;
       pupilsRef.current?.setAttribute('transform', `translate(${(dx / d) * 3} ${(dy / d) * 3})`);
 
-      if (Math.abs(target.x - pos.x) > 0.3 || Math.abs(target.y - pos.y) > 0.3 || dirty) {
+      if (Math.abs(goal.x - pos.x) > 0.3 || Math.abs(goal.y - pos.y) > 0.3 || dirty) {
         frame = requestAnimationFrame(tick);
       } else {
         frame = 0;
@@ -148,15 +154,47 @@ export function GastlyCursor() {
     const onLeave = (e: MouseEvent) => {
       if (!e.relatedTarget) ghost.classList.remove('is-visible');
     };
+    // Click: the Pokéball opens where you clicked, captures Gastly, wobbles,
+    // then releases it. Purely visual; the click itself goes through as normal.
+    const ball = ballRef.current;
+    const later = (ms: number, fn: () => void) => { timers.push(window.setTimeout(fn, ms)); };
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || capturing || !ball) return;
+      capturing = true;
+      const at = { x: e.clientX, y: e.clientY };
+      ball.style.transform = `translate3d(${at.x - 22}px, ${at.y - 22}px, 0)`;
+      ball.className = 'capture-ball is-shown is-open';
+      captureAt = at;
+      wake();
+      later(300, () => ghost.classList.add('is-captured'));
+      later(750, () => { ball.className = 'capture-ball is-shown is-wobbling'; });
+      later(2000, () => { ball.className = 'capture-ball is-shown is-caught'; });
+      later(2700, () => {
+        ball.className = 'capture-ball is-shown is-open is-releasing';
+        pos.x = at.x;
+        pos.y = at.y;
+        captureAt = null;
+        ghost.classList.remove('is-captured');
+        wake();
+      });
+      later(3300, () => {
+        ball.className = 'capture-ball';
+        capturing = false;
+      });
+    };
+
     // Scrolling changes what is under a still pointer.
     const onScroll = () => { if (pointer.x >= 0) wake(); };
 
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onDown, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('mouseout', onLeave);
     return () => {
       cancelAnimationFrame(frame);
+      timers.forEach((t) => window.clearTimeout(t));
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('scroll', onScroll);
       document.removeEventListener('mouseout', onLeave);
       root.classList.remove('gastly-cursor-active');
@@ -164,7 +202,23 @@ export function GastlyCursor() {
   }, []);
 
   return (
+    <>
+    <div ref={ballRef} className="capture-ball" aria-hidden="true">
+      <svg viewBox="0 0 44 44" width="44" height="44">
+        <g className="capture-ball-bottom">
+          <path d="M3 22a19 19 0 0 0 38 0z" fill="#f4f4f4" stroke="#111" strokeWidth="2.4" />
+        </g>
+        <g className="capture-ball-top">
+          <path d="M3 22a19 19 0 0 1 38 0z" fill="#e3350d" stroke="#111" strokeWidth="2.4" />
+          <rect x="3" y="20.4" width="38" height="3.2" fill="#111" />
+        </g>
+        <circle className="capture-ball-button" cx="22" cy="22" r="5.6" fill="#f4f4f4" stroke="#111" strokeWidth="2.4" />
+      </svg>
+      <span className="capture-flash" />
+      <span className="capture-stars"><i>✦</i><i>✦</i><i>✦</i></span>
+    </div>
     <div ref={ghostRef} className="gastly" aria-hidden="true">
+      <div className="gastly-state">
       <div className="gastly-float">
         <span className="gastly-aura" />
         <svg className="gastly-body" viewBox="0 0 100 100" width="62" height="62">
@@ -188,6 +242,8 @@ export function GastlyCursor() {
           <path d="M36 70.5 L39 77 L41.5 72.5 Z M64 70.5 L61 77 L58.5 72.5 Z" fill="#f5f3f7" />
         </svg>
       </div>
+      </div>
     </div>
+    </>
   );
 }

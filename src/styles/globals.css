@@ -597,7 +597,7 @@ body {
 .coordinator-section a { color: #ffd700; text-decoration: none; }
 .coordinator-section a:hover { text-decoration: underline; }
 .contact-links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 20px; }
-.contact-links a { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 12px; border: 1px solid rgba(255,215,0,.3); border-radius: 6px; }
+.contact-links a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; font: 600 13px/1 'Space Grotesk', sans-serif; border: 1px solid rgba(255,215,0,.3); border-radius: 6px; }
 .contact-links a:hover { background: rgba(255,215,0,.08); text-decoration: none; }
 .typewriter-reveal { clip-path: inset(0 100% 0 0); animation: typewriter-reveal 1.15s steps(34, end) both; }
 .main-subpage h2, .main-subpage h3, .main-subpage p, .main-subpage .module-card-top, .main-subpage .reward-label, .main-subpage .reward-muted, .main-subpage .reward-stat { clip-path: inset(0 100% 0 0); animation: typewriter-reveal 1.15s steps(34, end) both; }
@@ -671,7 +671,7 @@ body {
    .hero-logo-box { top: 68px; right: 50%; width: min(270px, calc(100vw - 32px)); gap: 8px; padding: 8px 10px; transform: translateX(50%); }
   .hero-logo-box img { max-height: 52px; }
   .hero-logo-x { font-size: 26px; }
-  .subpage-about-grid, .rules-criteria { grid-template-columns: 1fr; }
+  .subpage-about-grid, .rules-criteria { grid-template-columns: minmax(0, 1fr); }
   .rules-criteria { width: calc(100% - 32px); padding-bottom: 56px; }
   .rules-panel, .criteria-panel { padding: 20px; border-radius: 16px; }
   .whatsapp-float { right: 12px; bottom: 64px; padding: 11px 13px 11px 11px; }
@@ -768,7 +768,7 @@ body {
 .hof-body { padding: 22px 22px 24px; }
 .hof-body h3 { margin: 0 0 6px; color: #fff; font: 400 clamp(26px, 2.6vw, 36px)/1 'Anton', Impact, sans-serif; letter-spacing: .02em; }
 .hof-institute { margin: 0 0 16px; color: var(--rank); font: 600 13px/19px 'Space Grotesk', sans-serif; }
-.hof-label { margin: 0 0 4px; color: #8a8270; font: 600 10px/14px 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; }
+.hof-label { margin: 0 0 4px; color: #8a8270; font: 600 11px/15px 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; }
 .hof-project { margin: 0 0 16px; color: #e5e1e6; font: 500 14px/21px 'Space Grotesk', sans-serif; }
 .hof-members { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .hof-members li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; color: #d0c6ab; font: 13px/18px 'Space Grotesk', sans-serif; }
@@ -813,3 +813,38 @@ body {
 .hof-shortlist-team { color: #fff; font: 400 20px/1.1 'Anton', Impact, sans-serif; letter-spacing: .02em; overflow-wrap: anywhere; }
 .hof-shortlist-name { color: #d0c6ab; font: 13px/19px 'Space Grotesk', sans-serif; }
 @media (prefers-reduced-motion: reduce) { .hof-shortlist-item { animation: none; } }
+
+/* Click capture: Pokéball opens, captures Gastly, wobbles, releases */
+.gastly-state { width: 100%; height: 100%; transition: transform .55s cubic-bezier(.34,1.56,.64,1), opacity .4s ease, filter .4s ease; }
+.gastly.is-captured .gastly-state { transform: scale(.06); opacity: 0; filter: brightness(1.6) sepia(1) saturate(6) hue-rotate(-40deg); transition: transform .4s cubic-bezier(.55,0,.8,.4), opacity .4s ease .05s, filter .2s ease; }
+.capture-ball { position: fixed; top: 0; left: 0; z-index: 10000; width: 44px; height: 44px; pointer-events: none; opacity: 0; scale: .4; transition: opacity .2s ease, scale .25s cubic-bezier(.34,1.56,.64,1); }
+.capture-ball.is-shown { opacity: 1; scale: 1; }
+.capture-ball svg { display: block; overflow: visible; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
+.capture-ball-top { transform-origin: 3px 22px; transform-box: view-box; transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+.capture-ball.is-open .capture-ball-top { transform: rotate(-115deg); }
+.capture-ball-button { transition: fill .2s ease; }
+.capture-ball.is-wobbling svg { transform-origin: 50% 90%; animation: capture-wobble 1.2s ease-in-out; }
+.capture-ball.is-wobbling .capture-ball-button { animation: capture-blink .4s ease-in-out 3; }
+@keyframes capture-wobble { 0%, 100% { transform: rotate(0); } 12% { transform: rotate(-22deg); } 25% { transform: rotate(16deg); } 40% { transform: rotate(0); } 52% { transform: rotate(-18deg); } 64% { transform: rotate(12deg); } 76% { transform: rotate(0); } 86% { transform: rotate(-10deg); } }
+@keyframes capture-blink { 50% { fill: #ff5a5a; } }
+.capture-flash { position: absolute; inset: -14px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95), rgba(255,90,90,.5) 45%, transparent 70%); opacity: 0; scale: .3; }
+.capture-ball.is-open .capture-flash { animation: capture-flash .45s ease-out; }
+@keyframes capture-flash { 30% { opacity: 1; scale: 1.2; } 100% { opacity: 0; scale: 1.6; } }
+.capture-stars { position: absolute; inset: 0; }
+.capture-stars i { position: absolute; left: 50%; top: 50%; color: #ffd700; font-style: normal; font-size: 13px; opacity: 0; translate: -50% -50%; }
+.capture-ball.is-caught .capture-stars i { animation: capture-star .7s ease-out both; }
+.capture-ball.is-caught .capture-stars i:nth-child(1) { --dx: -26px; --dy: -24px; }
+.capture-ball.is-caught .capture-stars i:nth-child(2) { --dx: 0px; --dy: -34px; animation-delay: .06s; }
+.capture-ball.is-caught .capture-stars i:nth-child(3) { --dx: 26px; --dy: -24px; animation-delay: .12s; }
+@keyframes capture-star { 0% { opacity: 0; translate: -50% -50%; } 30% { opacity: 1; } 100% { opacity: 0; translate: calc(-50% + var(--dx)) calc(-50% + var(--dy)); } }
+
+/* Mobile fixes (≤ 520px) */
+@media (max-width: 520px) {
+  /* Long buttons (e.g. "Download PPT Template") wrap instead of widening their panel */
+  .rules-panel [data-slot="liquid-button"], .subpage-about-card [data-slot="liquid-button"] { max-width: 100%; height: auto; min-height: 44px; padding-block: 10px; white-space: normal; text-align: center; }
+  /* Hero menu: bigger text and 44px-tall tap areas */
+  nav[aria-label="Hero navigation"] > div { gap: 2px; padding: 0 6px; }
+  nav[aria-label="Hero navigation"] a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 12px; line-height: 1.15; text-align: center; }
+  /* Footer contact links: taller tap targets */
+  .coordinator-section a { display: inline-block; padding: 6px 0; }
+}
