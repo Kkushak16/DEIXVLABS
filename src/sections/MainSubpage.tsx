@@ -3,6 +3,7 @@ import { LiquidButton } from "../components/ui/liquid-glass-button";
 import { ParticleHero } from "../components/ui/animated-hero";
 import { ThemeWarpCarousel } from "../components/ThemeWarpCarousel";
 import faq from "../content/faq.json";
+import { HallOfFame } from "./HallOfFame";
 
 const modules = [
   {
@@ -256,10 +257,7 @@ export function MainSubpage() {
           ))}
         </div>
       </section>
-      <section className="hall-of-fame" aria-labelledby="hall-of-fame-title">
-        <p className="subpage-eyebrow">ARCHIVE // COMING SOON</p>
-        <h2 id="hall-of-fame-title">HALL OF FAME</h2>
-      </section>
+      <HallOfFame />
     </div>
     </ParticleHero>
   );

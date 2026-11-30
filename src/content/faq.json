@@ -36,6 +36,10 @@
     "a": "Yes. Accommodation for the offline final round is provided by the college."
   },
   {
+    "q": "Who won DEI x VLABS 2025?",
+    "a": "1st place: Team BugBusters (Jaypee Institute of Information Technology, Noida) for a Modern Physics Virtual Lab. 2nd place: Team ProtoMinds (Dayalbagh Educational Institute, Agra) for a crop water stress simulation and adaptive irrigation scheduler. 3rd place: Team Daruka-X (City Engineering College, Bangalore) for a virtual lab for an intelligent firefighting robot."
+  },
+  {
     "q": "What is Virtual Labs?",
     "a": "Virtual Labs is an initiative of the Ministry of Education (MoE), Govt of India, under the National Mission on Education through ICT. It gives students remote access to science and engineering lab experiments."
   },

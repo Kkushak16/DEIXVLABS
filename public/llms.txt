@@ -12,11 +12,12 @@
 - Final round: 10 shortlisted teams compete offline at Dayalbagh Educational Institute, Agra. Accommodation is provided by the college.
 - Judging: innovation and creativity 30%, technical complexity 30%, UX and interactivity 25%, alignment to theme 15%.
 - Rewards: each student in the top 3 teams gets a Virtual Labs internship with a ₹15,000 per month stipend; certificates for all shortlisted teams.
+- 2025 winners: 1st Team BugBusters (Jaypee Institute of Information Technology, Noida), Modern Physics Virtual Lab; 2nd Team ProtoMinds (Dayalbagh Educational Institute, Agra), crop water stress simulation and adaptive irrigation scheduler; 3rd Team Daruka-X (City Engineering College, Bangalore), virtual lab for an intelligent firefighting robot.
 - Contact: deivlabshackathon@gmail.com
 
 ## Pages
 
-- [Home](https://deixvlabs.dei.ac.in/): about DEI and Virtual Labs, rules, judging criteria, roadmap, themes, rewards, FAQ and contacts.
+- [Home](https://deixvlabs.dei.ac.in/): about DEI and Virtual Labs, rules, judging criteria, roadmap, themes, rewards, FAQ, Hall of Fame (past winners) and contacts.
 - [Themes](https://deixvlabs.dei.ac.in/themes): provisional innovation tracks.
 
 ## Related

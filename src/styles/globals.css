@@ -733,3 +733,58 @@ body {
 
 /* Typewriter reveals wait until scrolled into view (SmoothScroll.tsx adds the classes) */
 .reveal-on-scroll :is(.typewriter-reveal, .main-subpage h2, .main-subpage h3, .main-subpage p, .main-subpage .module-card-top, .main-subpage .reward-label, .main-subpage .reward-muted, .main-subpage .reward-stat):not(.is-revealed) { animation-play-state: paused; }
+
+/* Hall of Fame (src/sections/HallOfFame.tsx) */
+.hall-of-fame { display: block; min-height: 0; text-align: center; }
+.main-subpage .hall-of-fame :is(h3, p, li) { clip-path: none; animation: none; }
+.hof-tabs { display: inline-flex; gap: 6px; margin: 30px auto 44px; padding: 6px; border: 1px solid rgba(255,215,0,.24); border-radius: 999px; background: rgba(27,27,30,.78); }
+.hof-tab { min-width: 108px; min-height: 44px; padding: 0 26px; border: 0; border-radius: 999px; color: #d0c6ab; background: transparent; font: 600 14px/1 'JetBrains Mono', monospace; letter-spacing: .14em; cursor: pointer; transition: color .2s ease, background .2s ease, box-shadow .2s ease; }
+.hof-tab:hover { color: #fff; background: rgba(255,215,0,.08); }
+.hof-tab:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
+.hof-tab.is-active { color: #0b0b0e; background: #ffd700; box-shadow: 0 0 22px rgba(255,215,0,.35); }
+.hof-panel { animation: hof-fade .45s ease both; }
+@keyframes hof-fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.hof-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 22px; text-align: left; }
+.hof-rank-1 { order: 2; } .hof-rank-2 { order: 1; } .hof-rank-3 { order: 3; }
+.hof-card { --rank: #d0c6ab; overflow: hidden; border: 1px solid rgba(255,215,0,.18); border-radius: 22px; background: rgba(27,27,30,.85); transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.hof-rank-1 { --rank: #ffd700; border-color: rgba(255,215,0,.6); box-shadow: 0 0 34px rgba(255,215,0,.16); transform: translateY(-28px); }
+.hof-rank-2 { --rank: #e5e1e6; }
+.hof-card:hover { border-color: var(--rank); box-shadow: 0 18px 40px rgba(0,0,0,.4); }
+.hof-photo { position: relative; aspect-ratio: 3 / 2; background: #111; }
+.hof-photo > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hof-rank-badge { position: absolute; top: 14px; left: 14px; padding: 7px 12px; border-radius: 999px; color: #0b0b0e; background: var(--rank); font: 700 11px/1 'JetBrains Mono', monospace; letter-spacing: .14em; text-transform: uppercase; }
+.hof-thumb { position: absolute; right: 12px; bottom: 12px; width: 88px; aspect-ratio: 3 / 2; padding: 0; overflow: hidden; border: 2px solid rgba(255,255,255,.8); border-radius: 10px; background: #111; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,.45); transition: transform .2s ease, border-color .2s ease; }
+.hof-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hof-thumb:hover { transform: scale(1.06); border-color: var(--rank); }
+.hof-thumb:focus-visible { outline: 2px solid #ffd700; outline-offset: 2px; }
+.hof-body { padding: 22px 22px 24px; }
+.hof-body h3 { margin: 0 0 6px; color: #fff; font: 400 clamp(26px, 2.6vw, 36px)/1 'Anton', Impact, sans-serif; letter-spacing: .02em; }
+.hof-institute { margin: 0 0 16px; color: var(--rank); font: 600 13px/19px 'Space Grotesk', sans-serif; }
+.hof-label { margin: 0 0 4px; color: #8a8270; font: 600 10px/14px 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; }
+.hof-project { margin: 0 0 16px; color: #e5e1e6; font: 500 14px/21px 'Space Grotesk', sans-serif; }
+.hof-members { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.hof-members li { padding: 5px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; color: #d0c6ab; font: 13px/18px 'Space Grotesk', sans-serif; }
+
+.hof-upcoming { max-width: 760px; margin: 0 auto; }
+.hof-upcoming-badge { display: inline-block; margin: 0 0 14px; padding: 7px 14px; border: 1px dashed rgba(255,215,0,.5); border-radius: 999px; color: #ffd700; font: 600 11px/1 'JetBrains Mono', monospace; letter-spacing: .16em; }
+.hof-upcoming h3 { margin: 0 0 14px; color: #fff; font: 400 clamp(28px, 4vw, 48px)/1 'Anton', Impact, sans-serif; letter-spacing: .02em; }
+.hof-upcoming > p:not(.hof-upcoming-badge) { margin: 0 auto 10px; max-width: 620px; color: #d0c6ab; font: 15px/24px 'Space Grotesk', sans-serif; }
+.hof-empty-podium { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 16px; margin-top: 34px; }
+.hof-empty-slot { display: grid; justify-items: center; gap: 8px; padding: 26px 12px 18px; border: 1px dashed rgba(255,215,0,.3); border-radius: 18px; background: rgba(27,27,30,.6); }
+.hof-empty-1st { padding-top: 44px; border-color: rgba(255,215,0,.6); }
+.hof-silhouette { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; color: #ffd700; background: rgba(255,215,0,.08); font: 400 34px/1 'Anton', Impact, sans-serif; animation: hof-bob 2.4s ease-in-out infinite; }
+.hof-empty-2nd .hof-silhouette { animation-delay: .3s; } .hof-empty-3rd .hof-silhouette { animation-delay: .6s; }
+@keyframes hof-bob { 50% { transform: translateY(-6px); } }
+.hof-empty-label { color: #fff; font: 600 13px/18px 'Space Grotesk', sans-serif; }
+.hof-empty-place { color: #8a8270; font: 600 11px/1 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; }
+
+@media (max-width: 900px) {
+  .hof-podium { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; }
+  .hof-rank-1, .hof-rank-2, .hof-rank-3 { order: 0; transform: none; }
+  .hof-empty-podium { gap: 10px; }
+  .hof-silhouette { width: 48px; height: 48px; font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hof-panel, .hof-silhouette { animation: none; }
+}

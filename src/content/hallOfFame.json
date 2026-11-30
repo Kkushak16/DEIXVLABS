@@ -1,0 +1,73 @@
+{
+  "years": [
+    {
+      "year": "2025",
+      "status": "winners",
+      "teams": [
+        {
+          "rank": 1,
+          "rankLabel": "1st Place",
+          "team": "Team BugBusters",
+          "institute": "Jaypee Institute of Information Technology, Noida",
+          "project": "Open Innovation (Modern Physics Virtual Lab)",
+          "members": ["Hridesh Srivastava", "Kripa Bansal", "Nupur Bubna", "Kashish"],
+          "photos": [
+            {
+              "src": "/images/hall-of-fame/2025-bugbusters-presenting.webp",
+              "alt": "Team BugBusters presenting their Modern Physics Virtual Lab to the judges"
+            },
+            {
+              "src": "/images/hall-of-fame/2025-bugbusters-team.webp",
+              "alt": "Team BugBusters cheering from the audience at the DEI x VLABS 2025 results"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "rankLabel": "2nd Place",
+          "team": "Team ProtoMinds",
+          "institute": "Dayalbagh Educational Institute, Agra",
+          "project": "Crop water stress simulation & adaptive irrigation scheduler (Field scale)",
+          "members": ["Priyanshu Kumar", "Arjun Pal", "Raj Shrivas", "Shivansh"],
+          "photos": [
+            {
+              "src": "/images/hall-of-fame/2025-protominds-team.webp",
+              "alt": "Team ProtoMinds, the four members standing together at DEI x VLABS 2025"
+            },
+            {
+              "src": "/images/hall-of-fame/2025-protominds-presenting.webp",
+              "alt": "Team ProtoMinds demonstrating their adaptive irrigation dashboard to the judges"
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "rankLabel": "3rd Place",
+          "team": "Team Daruka-X",
+          "institute": "City Engineering College, Bangalore",
+          "project": "Open Innovation (Virtual lab for intelligent firefighting robot)",
+          "members": ["Ajith P", "Amith H M", "Anusha", "Reshika S"],
+          "photos": [
+            {
+              "src": "/images/hall-of-fame/2025-daruka-x-team.webp",
+              "alt": "Team Daruka-X, the four members standing together at DEI x VLABS 2025"
+            },
+            {
+              "src": "/images/hall-of-fame/2025-daruka-x-presenting.webp",
+              "alt": "Team Daruka-X presenting their firefighting robot virtual lab to the judges"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "year": "2026",
+      "status": "upcoming",
+      "title": "This spot is suspiciously empty.",
+      "lines": [
+        "We've polished the frame, dusted the podium and pre-ordered the confetti. The only thing missing is you.",
+        "Build something brilliant at DEI x VLABS Hackathon '26 and your name and picture move in right here. Rent: one working prototype. Pets allowed, bugs are not."
+      ]
+    }
+  ]
+}
