@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import event from '../../content/event.json';
+import { LabSimVisual } from './LabSimVisual';
 import { gsap, SplitText, MOTION_OK, registerMotion, addIdle } from '../../lib/motion';
 
 /**
  * Pinned manifesto: the paragraph lights up word by word as you scroll,
- * then the image grows from a small card to fill the screen.
+ * then a virtual-lab simulation grows from a small card to fill the screen.
  * Uses CSS sticky for the pin (robust with smooth scroll and prerender).
  */
 export function Manifesto() {
@@ -24,7 +25,7 @@ export function Manifesto() {
       });
       tl.fromTo(split.words, { opacity: 0.12 }, { opacity: 1, stagger: 0.1, duration: 1 }, 0)
         .fromTo('.manifesto-media', { clipPath: 'inset(32% 36% 32% 36% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 2 }, '>-0.2')
-        .fromTo('.manifesto-media img', { scale: 1.35 }, { scale: 1, duration: 2 }, '<')
+        .fromTo('.manifesto-media .labsim', { scale: 1.35 }, { scale: 1, duration: 2 }, '<')
         .to(text, { opacity: 0, y: -40, duration: 0.6 }, '<0.4')
         .fromTo('.manifesto-caption', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.6 }, '>-0.3');
       return () => split.revert();
@@ -36,7 +37,7 @@ export function Manifesto() {
     <section ref={wrapRef} className="manifesto" aria-label="About the hackathon">
       <div className="manifesto-sticky">
         <div className="manifesto-media">
-          <img src="/images/hall-of-fame/2025-bugbusters-presenting.webp" alt="" width="1200" height="800" loading="lazy" decoding="async" />
+          <LabSimVisual />
         </div>
         <p className="manifesto-text">{event.manifesto}</p>
         <div className="manifesto-caption">

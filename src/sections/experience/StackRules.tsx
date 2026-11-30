@@ -3,7 +3,8 @@ import event from '../../content/event.json';
 import { gsap, MOTION_OK, registerMotion, addIdle } from '../../lib/motion';
 
 /**
- * Rules as full-screen stacking panels: each panel sticks to the top and the
+ * Rules as full-screen stacking panels: each panel sticks to the top, holds
+ * long enough to read (the margin below it is scroll "dwell" time), then the
  * next one slides over it while the one underneath shrinks and dims.
  */
 export function StackRules() {
@@ -31,6 +32,13 @@ export function StackRules() {
           yPercent: 40,
           ease: 'none',
           scrollTrigger: { trigger: panel, start: 'top bottom', end: 'top top', scrub: true },
+        });
+        // The details card lands just as the panel settles, then holds.
+        gsap.from(panel.querySelector('.stack-meta'), {
+          y: 70,
+          autoAlpha: 0,
+          ease: 'power2.out',
+          scrollTrigger: { trigger: panel, start: 'top 70%', end: 'top 10%', scrub: true },
         });
       });
     });

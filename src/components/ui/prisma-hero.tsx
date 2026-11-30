@@ -1,7 +1,5 @@
-import { ArrowRight } from "lucide-react";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { gsap, MOTION_OK, registerMotion, scrollToTarget, addIdle } from "../../lib/motion";
-import { LiquidButton } from "./liquid-glass-button";
 
 interface WordsPullUpProps {
   text: string;
@@ -135,14 +133,11 @@ const PrismaHero = () => {
                 DEI x VLABS is a national student hackathon connecting creative problem-solving, engineering, and next-generation virtual laboratories.
               </p>
               <div className="pull-up-block" style={{ animationDelay: "0.7s" }}>
-                <LiquidButton
-                  size="xl"
-                  type="button"
-                  onClick={() => scrollToTarget("#about")}
-                >
-                  Explore the event
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </LiquidButton>
+                <button type="button" className="hero-scroll-cue" onClick={() => scrollToTarget("#about")}>
+                  <span className="hero-scroll-mouse" aria-hidden="true"><i /></span>
+                  <span>Scroll down to explore</span>
+                  <span className="hero-scroll-arrow" aria-hidden="true">↓</span>
+                </button>
               </div>
             </div>
           </div>

@@ -8,6 +8,8 @@ import { RoadmapTrack } from "./experience/RoadmapTrack";
 import { ThemeFan } from "./experience/ThemeFan";
 import { Statement } from "./experience/Statement";
 import { FinalCall } from "./experience/FinalCall";
+import { JudgingMatrix } from "./experience/JudgingMatrix";
+import { RewardsStage } from "./experience/RewardsStage";
 import { useScrollFx } from "../hooks/useScrollFx";
 import { ScrollTrigger, registerMotion, scrollState, DESKTOP } from "../lib/motion";
 
@@ -103,52 +105,13 @@ export function MainSubpage() {
 
       <StackRules />
 
-      <section className="xp-judging" aria-labelledby="judging-title">
-        <div className="xp-judging-head">
-          <p className="xp-eyebrow" data-reveal>Evaluation matrix</p>
-          <h2 id="judging-title" className="xp-title" data-split>Judging Criteria</h2>
-        </div>
-        <ul className="xp-judging-list">
-          {event.judging.map((c) => (
-            <li key={c.title} data-reveal>
-              <span className="xp-judging-pct"><span data-count={c.percentage}>{c.percentage}</span>%</span>
-              <span className="xp-judging-name">{c.title}</span>
-              <span className="xp-judging-bar" aria-hidden="true"><i style={{ width: `${c.percentage * 3}%` }} /></span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <JudgingMatrix />
 
       <RoadmapTrack />
       <ThemeFan />
       <Statement />
 
-      <section className="xp-rewards" aria-labelledby="rewards-title">
-        <p className="xp-eyebrow" data-reveal>Recognition // Opportunity</p>
-        <h2 id="rewards-title" className="xp-title" data-split>Rewards</h2>
-        <div className="xp-rewards-grid">
-          <article className="xp-card xp-reward-feature" data-reveal>
-            <p className="xp-eyebrow">{event.rewards.internship.label}</p>
-            <h3>{event.rewards.internship.title}</h3>
-            <p className="xp-reward-amount">
-              ₹<span data-count={event.rewards.internship.amount}>{event.rewards.internship.amount.toLocaleString("en-IN")}</span>
-              <small>/month</small>
-            </p>
-            <p className="xp-muted">{event.rewards.internship.per} at <b>{event.rewards.internship.where}</b></p>
-            <p>{event.rewards.internship.who}</p>
-          </article>
-          <article className="xp-card" data-reveal>
-            <p className="xp-eyebrow">{event.rewards.certificates.label}</p>
-            <h3>{event.rewards.certificates.title}</h3>
-            <p className="xp-reward-stat">{event.rewards.certificates.stat}</p>
-          </article>
-          <article className="xp-card" data-reveal>
-            <p className="xp-eyebrow">{event.rewards.networking.label}</p>
-            <h3>{event.rewards.networking.title}</h3>
-            <div className="xp-network" aria-hidden="true"><span /><span /><span /></div>
-          </article>
-        </div>
-      </section>
+      <RewardsStage />
 
       <section id="faq" className="faq-section" aria-labelledby="faq-title">
         <div className="faq-heading">
