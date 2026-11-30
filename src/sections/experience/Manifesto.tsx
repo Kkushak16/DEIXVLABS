@@ -24,7 +24,8 @@ export function Manifesto() {
         scrollTrigger: { trigger: wrap, start: 'top top', end: 'bottom bottom', scrub: 0.6 },
       });
       tl.fromTo(split.words, { opacity: 0.12 }, { opacity: 1, stagger: 0.1, duration: 1 }, 0)
-        .fromTo('.manifesto-media', { clipPath: 'inset(32% 36% 32% 36% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 2 }, '>-0.2')
+        .fromTo('.manifesto-media', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, '>')
+        .fromTo('.manifesto-media', { clipPath: 'inset(46% 48% 46% 48% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 2 }, '<')
         .fromTo('.manifesto-media .labsim', { scale: 1.35 }, { scale: 1, duration: 2 }, '<')
         .to(text, { opacity: 0, y: -40, duration: 0.6 }, '<0.4')
         .fromTo('.manifesto-caption', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.6 }, '>-0.3');

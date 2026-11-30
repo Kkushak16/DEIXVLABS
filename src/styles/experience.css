@@ -58,7 +58,7 @@ html.no-preload .preloader { display: none; }
 /* ---------- manifesto ---------- */
 .manifesto { height: 320vh; }
 .manifesto-sticky { position: sticky; top: 0; display: grid; place-items: center; height: 100vh; overflow: hidden; }
-.manifesto-media { position: absolute; inset: 0; clip-path: inset(32% 36% 32% 36% round 28px); }
+.manifesto-media { position: absolute; inset: 0; clip-path: inset(46% 48% 46% 48% round 28px); visibility: hidden; } /* appears after the last word lights up */
 .manifesto-media img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.55) saturate(1.05); }
 .manifesto-text { position: relative; z-index: 2; max-width: 1180px; margin: 0; padding: 0 6vw; color: var(--cream); font: 500 clamp(28px, 4vw, 62px)/1.14 'Space Grotesk', sans-serif; letter-spacing: -.01em; text-align: center; text-shadow: 0 2px 30px rgba(0,0,0,.7); }
 .manifesto-caption { position: absolute; right: 5vw; bottom: 8vh; left: 5vw; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
@@ -240,7 +240,7 @@ html.no-preload .preloader { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .manifesto { height: auto; }
   .manifesto-sticky { position: relative; height: auto; min-height: 80vh; padding: 12vh 0; }
-  .manifesto-media { clip-path: none; }
+  .manifesto-media { clip-path: none; visibility: visible; }
   .manifesto-caption { position: relative; inset: auto; margin-top: 6vh; }
   .stack-panel { position: relative; height: auto; min-height: 80vh; }
   .fan-orb { animation: none; }
