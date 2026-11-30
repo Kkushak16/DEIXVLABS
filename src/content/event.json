@@ -1,0 +1,59 @@
+{
+  "manifesto": "DEI x VLABS is a national student hackathon where teams build the next generation of virtual laboratories: working simulations that make complex science tangible, visual and interactive for every learner.",
+  "about": [
+    {
+      "eyebrow": "About Dayalbagh Educational Institute",
+      "paragraphs": [
+        "Dayalbagh Educational Institute (Deemed to be University) is a pioneer in value-based education and innovation. Renowned for its unique work-study ethos and excellence in engineering and science, Dayalbagh Educational Institute stands as a beacon of holistic education in India.",
+        "Hosting this hackathon, Dayalbagh Educational Institute continues its legacy of integrating technology with societal needs, fostering a culture of \"Excellence with Relevance.\""
+      ],
+      "cta": { "label": "Know more", "href": "https://www.dei.ac.in/dei/" }
+    },
+    {
+      "eyebrow": "About Virtual Labs",
+      "paragraphs": [
+        "An initiative of the Ministry of Education (MoE), Govt. of India, under the National Mission on Education through ICT.",
+        "Virtual Labs provide remote-access to Labs in various disciplines of Science and Engineering. This hackathon aims to expand this repository with student-driven, next-gen simulations."
+      ],
+      "cta": { "label": "Visit Virtual Labs", "href": "https://www.vlab.co.in/participating-institute-dayalbagh" }
+    }
+  ],
+  "rules": [
+    { "word": "Team", "title": "Team Size", "text": "1 - 4 Members per team." },
+    { "word": "Who", "title": "Eligibility", "text": "Engineering & Science Students (UG / PG / Diploma)." },
+    {
+      "word": "Build",
+      "title": "Submission Requirement",
+      "text": "Submission must be a working MVP (Minimum Viable Product) or Prototype.",
+      "cta": {
+        "label": "Download PPT Template",
+        "href": "https://docs.google.com/presentation/d/1xsGpDGqBC6Et0Otsl-jSV17u2p3wk4jfxN6bo7CoYSA/edit?slide=id.g3ba9b95d69f_0_0#slide=id.g3ba9b95d69f_0_0"
+      }
+    },
+    { "word": "Final", "title": "Final Round", "text": "Offline Final Round at Dayalbagh Educational Institute, Agra." }
+  ],
+  "judging": [
+    { "title": "Innovation & Creativity", "percentage": 30 },
+    { "title": "Technical Complexity", "percentage": 30 },
+    { "title": "UX & Interactivity", "percentage": 25 },
+    { "title": "Alignment to Theme", "percentage": 15 }
+  ],
+  "roadmap": [
+    { "date": "18 JAN", "title": "Registration Starts", "text": "Create your team (1-4 members). Start brainstorming ideas." },
+    { "date": "30 JAN", "title": "Submission Deadline", "text": "Last date to submit your Presentation & MVP prototype." },
+    { "date": "02 FEB", "title": "Shortlist Teams Announcement", "text": "10 Teams selected for the Final Round." },
+    { "date": "07 FEB", "title": "Final Round", "text": "Offline Hackathon @ Dayalbagh Educational Institute, Agra." }
+  ],
+  "themes": [
+    { "label": "Theme 01", "title": "Virtual Labs", "meta": "System: Remote Access", "text": "Explore remote-access science and engineering experiments built for the next generation of learners." },
+    { "label": "Theme 02", "title": "Engineered Simulations", "meta": "Engine: Next-Gen", "text": "Build working MVPs and prototypes that make complex concepts tangible, visual, and interactive." },
+    { "label": "Theme 03", "title": "Collective Impact", "meta": "Network: DEI × VLABS", "text": "Connect student creativity with societal needs through value-based education and innovation." }
+  ],
+  "themesIntro": "Deploy your strongest ideas into an evolving ecosystem of science, technology, and student-led innovation.",
+  "rewards": {
+    "internship": { "label": "Top 3 Teams", "title": "Prestigious Internship Opportunity in VLabs", "amount": 15000, "per": "Stipend per month", "where": "Vlabs (MoE, India)", "who": "For each student in the Top 3 Teams" },
+    "certificates": { "label": "Certificates", "title": "For all Shortlisted Teams", "stat": "10 Teams Shortlisted for Final Round" },
+    "networking": { "label": "Networking", "title": "Connect with like minded people." }
+  },
+  "whatsapp": "https://chat.whatsapp.com/FsOx0xuBo1Q5Ww0u9N9czq"
+}

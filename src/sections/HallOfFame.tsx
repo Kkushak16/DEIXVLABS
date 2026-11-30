@@ -103,7 +103,7 @@ export function HallOfFame() {
 
   return (
     <section id="hall-of-fame" className="hall-of-fame" aria-labelledby="hall-of-fame-title">
-      <h2 id="hall-of-fame-title">HALL OF FAME</h2>
+      <h2 id="hall-of-fame-title" data-split>HALL OF FAME</h2>
 
       <div className="hof-tabs" role="tablist" aria-label="Hall of Fame year" onKeyDown={onKeyDown}>
         {years.map((year, index) => (

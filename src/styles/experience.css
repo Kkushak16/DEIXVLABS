@@ -1,0 +1,204 @@
+/* ==========================================================================
+   Scroll experience (redesign/scroll-experience)
+   Palette taken from the hero artwork: warm night, cream type, sunset amber.
+   ========================================================================== */
+:root {
+  --ink: #0d0c0a;
+  --ink-2: #16140f;
+  --ink-3: #211d16;
+  --cream: #ece6d3;
+  --cream-dim: #b9b19c;
+  --muted: #7d7562;
+  --amber: #f2a541;
+  --ember: #e0703a;
+  --dusk: #8fa3b8;
+  --line: rgba(236, 230, 211, .12);
+}
+
+body, .app-shell { background: var(--ink); }
+.prisma-hero { background: var(--ink); }
+.prisma-card { will-change: transform; transform-origin: 50% 0; }
+
+/* ---------- shared ---------- */
+.main-subpage.xp { position: relative; isolation: isolate; overflow: visible; overflow-x: clip; background: var(--ink); color: var(--cream); }
+.xp > section, .xp > .whatsapp-float { position: relative; z-index: 1; }
+.xp-eyebrow { margin: 0 0 14px; color: var(--amber); font: 600 12px/16px 'JetBrains Mono', monospace; letter-spacing: .18em; text-transform: uppercase; }
+.xp-title { margin: 0; color: var(--cream); font: 400 clamp(52px, 9vw, 150px)/.9 'Anton', Impact, sans-serif; letter-spacing: .01em; text-transform: uppercase; }
+.xp-title-center { text-align: center; }
+.split-word { will-change: transform; }
+.xp-muted { color: var(--muted); }
+.xp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border: 1px solid rgba(242,165,65,.55); border-radius: 999px; color: var(--cream); background: transparent; font: 600 13px/1.2 'Space Grotesk', sans-serif; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; transition: background .25s ease, color .25s ease, transform .25s ease; }
+.xp-btn:hover { color: var(--ink); background: var(--amber); transform: translateY(-2px); }
+.xp-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+.xp-btn-solid { color: var(--ink); background: var(--amber); border-color: var(--amber); }
+.xp-btn-solid:hover { background: var(--cream); border-color: var(--cream); }
+.xp-card { padding: clamp(24px, 3vw, 36px); border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(160deg, rgba(33,29,22,.92), rgba(18,16,12,.92)); }
+.xp-card > p:not(.xp-eyebrow) { margin: 0 0 14px; color: var(--cream-dim); font: 16px/1.65 'Space Grotesk', sans-serif; }
+.xp-card .xp-btn { margin-top: 10px; }
+
+/* ---------- preloader ---------- */
+.preloader { position: fixed; inset: 0; z-index: 100000; display: grid; place-items: center; background: var(--ink); color: var(--cream); }
+html.no-preload .preloader { display: none; }
+.preloader-word { display: flex; overflow: hidden; font: 400 clamp(64px, 15vw, 260px)/.95 'Anton', Impact, sans-serif; letter-spacing: .01em; }
+.preloader-word span { display: inline-block; }
+.preloader-word span:nth-child(4) { color: var(--amber); }
+.preloader-foot { position: absolute; right: 5vw; bottom: 7vh; left: 5vw; display: flex; align-items: flex-end; justify-content: space-between; color: var(--cream-dim); font: 600 12px/1 'JetBrains Mono', monospace; letter-spacing: .18em; text-transform: uppercase; }
+.preloader-count { color: var(--amber); font: 400 clamp(48px, 6vw, 96px)/1 'Anton', Impact, sans-serif; letter-spacing: 0; }
+.preloader-bar { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--line); }
+.preloader-bar i { display: block; height: 100%; background: var(--amber); transform: scaleX(0); transform-origin: left; }
+
+/* ---------- 3D canvas ---------- */
+.xp-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .9s ease; }
+.xp-canvas.is-active { opacity: .6; }
+
+/* ---------- manifesto ---------- */
+.manifesto { height: 320vh; }
+.manifesto-sticky { position: sticky; top: 0; display: grid; place-items: center; height: 100vh; overflow: hidden; }
+.manifesto-media { position: absolute; inset: 0; clip-path: inset(32% 36% 32% 36% round 28px); }
+.manifesto-media img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.55) saturate(1.05); }
+.manifesto-text { position: relative; z-index: 2; max-width: 1180px; margin: 0; padding: 0 6vw; color: var(--cream); font: 500 clamp(28px, 4vw, 62px)/1.14 'Space Grotesk', sans-serif; letter-spacing: -.01em; text-align: center; text-shadow: 0 2px 30px rgba(0,0,0,.7); }
+.manifesto-caption { position: absolute; right: 5vw; bottom: 8vh; left: 5vw; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.manifesto-caption span { color: var(--amber); font: 600 12px/1 'JetBrains Mono', monospace; letter-spacing: .18em; text-transform: uppercase; }
+.manifesto-caption strong { color: var(--cream); font: 400 clamp(36px, 5.5vw, 96px)/.9 'Anton', Impact, sans-serif; text-transform: uppercase; text-align: center; }
+
+/* ---------- about ---------- */
+.xp-about { width: min(1240px, calc(100% - 10vw)); margin: 0 auto; padding: 18vh 0 14vh; }
+.xp-about-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 8vh; }
+
+/* ---------- stacking rules ---------- */
+.stack-intro { width: min(1240px, calc(100% - 10vw)); margin: 0 auto; padding: 8vh 0 6vh; }
+.stack-panel { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 2.5vh 2vw; }
+.stack-panel-inner { position: relative; display: grid; align-content: end; height: 100%; padding: clamp(24px, 5vw, 72px); overflow: hidden; border-radius: 28px; transform-origin: 50% 0; will-change: transform, filter; }
+.stack-tone-0 .stack-panel-inner { color: var(--cream); background: var(--ink-3); }
+.stack-tone-1 .stack-panel-inner { color: var(--ink); background: var(--cream); }
+.stack-tone-2 .stack-panel-inner { color: var(--ink); background: var(--amber); }
+.stack-tone-3 .stack-panel-inner { color: var(--cream); background: linear-gradient(150deg, #3a2013, #160e09); }
+.stack-word { position: absolute; top: 3vh; left: 3vw; font: 400 clamp(140px, 26vw, 460px)/.8 'Anton', Impact, sans-serif; letter-spacing: -.01em; text-transform: uppercase; opacity: .92; }
+.stack-tone-0 .stack-word, .stack-tone-3 .stack-word { color: var(--amber); }
+.stack-meta { justify-self: end; width: min(560px, 100%); }
+.stack-num { display: block; margin-bottom: 18px; font: 600 14px/1 'JetBrains Mono', monospace; letter-spacing: .14em; }
+.stack-num small { opacity: .5; font-size: 11px; }
+.stack-meta h3 { margin: 0 0 12px; font: 400 clamp(34px, 4vw, 60px)/.95 'Anton', Impact, sans-serif; text-transform: uppercase; }
+.stack-meta p { margin: 0 0 22px; font: 500 clamp(17px, 1.5vw, 22px)/1.5 'Space Grotesk', sans-serif; opacity: .85; }
+.stack-tone-1 .xp-btn, .stack-tone-2 .xp-btn { color: var(--ink); border-color: var(--ink); }
+.stack-tone-1 .xp-btn:hover, .stack-tone-2 .xp-btn:hover { color: var(--cream); background: var(--ink); }
+
+/* ---------- judging ---------- */
+.xp-judging { width: min(1240px, calc(100% - 10vw)); margin: 0 auto; padding: 18vh 0 12vh; }
+.xp-judging-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 8vh 0 0; padding: 0; list-style: none; }
+.xp-judging-list li { display: grid; gap: 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+.xp-judging-pct { color: var(--amber); font: 400 clamp(72px, 9vw, 150px)/.85 'Anton', Impact, sans-serif; }
+.xp-judging-name { color: var(--cream); font: 600 17px/1.3 'Space Grotesk', sans-serif; }
+.xp-judging-bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.xp-judging-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--ember), var(--amber)); }
+
+/* ---------- roadmap ---------- */
+.road-sticky { position: relative; display: flex; flex-direction: column; justify-content: center; height: 100vh; overflow: hidden; }
+.road-head { padding: 0 5vw; }
+.road-track { display: flex; gap: 3vw; width: max-content; margin: 7vh 0 0; padding: 0 5vw 0 calc(5vw + 10vw); list-style: none; perspective: 1400px; }
+.road-card { position: relative; width: clamp(300px, 30vw, 440px); min-height: 44vh; padding: 32px; border: 1px solid var(--line); border-radius: 26px; background: linear-gradient(160deg, rgba(33,29,22,.95), rgba(18,16,12,.95)); transform-style: preserve-3d; }
+.road-date { color: var(--amber); font: 700 13px/1 'JetBrains Mono', monospace; letter-spacing: .16em; }
+.road-node { display: grid; place-items: center; width: 56px; height: 56px; margin: 28px 0 24px; border: 1px solid var(--amber); border-radius: 50%; color: var(--amber); background: rgba(242,165,65,.08); font: 700 13px/1 'JetBrains Mono', monospace; }
+.road-card h3 { margin: 0 0 12px; color: var(--cream); font: 400 clamp(28px, 2.6vw, 42px)/.98 'Anton', Impact, sans-serif; text-transform: uppercase; }
+.road-card p { margin: 0; color: var(--cream-dim); font: 16px/1.55 'Space Grotesk', sans-serif; }
+.road-line { position: absolute; right: 5vw; bottom: 9vh; left: 5vw; height: 2px; background: var(--line); }
+.road-line i { display: block; height: 100%; background: var(--amber); transform-origin: left; }
+
+/* ---------- themes fan ---------- */
+.fan-section { padding: 18vh 0 12vh; overflow: hidden; }
+.fan-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 4vw; width: min(1240px, calc(100% - 10vw)); margin: 0 auto; }
+.fan-head p { max-width: 420px; margin: 0; color: var(--cream-dim); font: 17px/1.6 'Space Grotesk', sans-serif; }
+.fan-stage { position: relative; height: 640px; margin-top: 8vh; perspective: 1600px; }
+.fan-card { position: absolute; top: 0; left: 50%; width: min(360px, 27vw); transform-style: preserve-3d; }
+.fan-card-inner { display: flex; flex-direction: column; min-height: 520px; padding: 28px; border: 1px solid rgba(242,165,65,.22); border-radius: 26px; box-shadow: 0 30px 60px rgba(0,0,0,.45); transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform .35s ease, border-color .35s ease; }
+.fan-card:hover .fan-card-inner { border-color: var(--amber); }
+.fan-tone-0 .fan-card-inner { background: linear-gradient(165deg, #3a2a16, #15110c 70%); }
+.fan-tone-1 .fan-card-inner { background: linear-gradient(165deg, #43241a, #170e0b 70%); }
+.fan-tone-2 .fan-card-inner { background: linear-gradient(165deg, #252b33, #111316 70%); }
+.fan-card-top { display: flex; justify-content: space-between; color: var(--amber); font: 600 12px/1 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; }
+.fan-visual { position: relative; height: 190px; margin: 22px 0; overflow: hidden; border-radius: 18px; background: rgba(0,0,0,.25); }
+.fan-orb { position: absolute; top: 50%; left: 50%; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3d6, var(--amber) 35%, var(--ember) 65%, transparent 72%); filter: blur(1px); translate: -50% -50%; animation: fan-orb 6s ease-in-out infinite; }
+.fan-tone-2 .fan-orb { background: radial-gradient(circle at 35% 30%, #eef3f8, var(--dusk) 38%, #3a4a5c 66%, transparent 72%); }
+.fan-grid { position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 22px 22px; mask-image: radial-gradient(circle, #000 30%, transparent 75%); }
+@keyframes fan-orb { 50% { translate: -40% -60%; scale: 1.08; } }
+.fan-meta { margin: 0 0 8px; color: var(--muted); font: 600 11px/1.3 'JetBrains Mono', monospace; letter-spacing: .14em; text-transform: uppercase; }
+.fan-card h3 { margin: 0 0 12px; color: var(--cream); font: 400 clamp(30px, 2.6vw, 42px)/.95 'Anton', Impact, sans-serif; text-transform: uppercase; }
+.fan-card p:not(.fan-meta) { margin: 0; color: var(--cream-dim); font: 15px/1.55 'Space Grotesk', sans-serif; }
+
+/* ---------- statement ---------- */
+.statement { padding: 14vh 0; overflow: hidden; }
+.statement-line { margin: 0; color: var(--cream); font: 400 clamp(84px, 16vw, 290px)/.88 'Anton', Impact, sans-serif; text-transform: uppercase; white-space: nowrap; will-change: transform; }
+.statement-line-b { padding-left: 14vw; color: transparent; -webkit-text-stroke: 2px var(--amber); }
+.statement-line-b em { color: var(--amber); font-style: normal; -webkit-text-stroke: 0; }
+
+/* ---------- rewards ---------- */
+.xp-rewards { width: min(1240px, calc(100% - 10vw)); margin: 0 auto; padding: 14vh 0; }
+.xp-rewards-grid { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 20px; margin-top: 8vh; }
+.xp-rewards-grid h3 { margin: 0 0 16px; color: var(--cream); font: 400 clamp(26px, 2.6vw, 40px)/1 'Anton', Impact, sans-serif; text-transform: uppercase; }
+.xp-reward-feature { border-color: rgba(242,165,65,.45); box-shadow: 0 0 60px rgba(242,165,65,.08); }
+.xp-reward-amount { margin: 8px 0 !important; color: var(--amber) !important; font: 400 clamp(64px, 7.5vw, 124px)/.9 'Anton', Impact, sans-serif !important; }
+.xp-reward-amount small { margin-left: 8px; color: var(--cream-dim); font: 600 14px/1 'JetBrains Mono', monospace; letter-spacing: .1em; }
+.xp-reward-stat { color: var(--cream) !important; font-weight: 600 !important; }
+.xp-network { display: grid; gap: 10px; margin-top: 30px; }
+.xp-network span { height: 2px; background: linear-gradient(90deg, var(--amber), transparent); }
+.xp-network span:nth-child(2) { width: 70%; } .xp-network span:nth-child(3) { width: 45%; }
+
+/* ---------- FAQ / Hall of Fame on the new palette ---------- */
+.xp .faq-section, .xp .hall-of-fame { position: relative; z-index: 1; }
+.xp .faq-section { padding-top: 14vh; }
+.xp .faq-heading { text-align: left; }
+.xp .hall-of-fame h2 { color: var(--cream); font: 400 clamp(52px, 9vw, 150px)/.9 'Anton', Impact, sans-serif; }
+.xp .hof-card, .xp .faq-item, .xp .hof-shortlist-item { background: linear-gradient(160deg, rgba(33,29,22,.92), rgba(18,16,12,.92)); }
+
+/* ---------- final call ---------- */
+.final-call { padding: 22vh 5vw 18vh; text-align: center; }
+.final-call-title { margin: 0; color: var(--cream); font: 400 clamp(84px, 15vw, 260px)/.88 'Anton', Impact, sans-serif; text-transform: uppercase; }
+.final-call-copy { max-width: 620px; margin: 28px auto 34px; color: var(--cream-dim); font: 18px/1.6 'Space Grotesk', sans-serif; }
+.final-call-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+/* ---------- footer wordmark ---------- */
+.site-footer { background: var(--ink); }
+.footer-wordmark { display: flex; justify-content: center; width: 100vw; margin: 10vh 0 40px calc(50% - 50vw); overflow: hidden; color: var(--amber); font: 400 21.5vw/.82 'Anton', Impact, sans-serif; letter-spacing: -.005em; user-select: none; }
+.footer-wordmark span { display: inline-block; }
+.footer-wordmark span:nth-child(4) { color: var(--cream); }
+
+/* ---------- mobile ---------- */
+@media (max-width: 899px) {
+  .manifesto { height: 240vh; }
+  .manifesto-caption { flex-direction: column; align-items: center; text-align: center; }
+  .xp-about-grid, .xp-rewards-grid { grid-template-columns: minmax(0, 1fr); }
+  .stack-panel { padding: 1.5vh 3vw; }
+  .stack-panel-inner { border-radius: 20px; }
+  .stack-word { font-size: 34vw; }
+  .stack-meta { justify-self: stretch; }
+  .xp-judging-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .road-sticky { height: auto; padding: 14vh 0 8vh; }
+  .road-track { flex-direction: column; width: auto; padding: 0 5vw; }
+  .road-card { width: 100%; min-height: 0; }
+  .road-line { display: none; }
+  .fan-head { flex-direction: column; align-items: flex-start; }
+  .fan-stage { display: grid; gap: 18px; height: auto; padding: 0 5vw; perspective: 1000px; }
+  .fan-card { position: relative; left: auto; width: 100%; }
+  .fan-card-inner { min-height: 0; }
+  .statement-line { font-size: 19vw; }
+}
+@media (max-width: 520px) {
+  .xp-judging-list { grid-template-columns: minmax(0, 1fr); }
+  .xp-title { font-size: clamp(44px, 13vw, 72px); }
+  .footer-wordmark { font-size: 21vw; }
+}
+
+/* ---------- reduced motion: final, readable states ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .manifesto { height: auto; }
+  .manifesto-sticky { position: relative; height: auto; min-height: 80vh; padding: 12vh 0; }
+  .manifesto-media { clip-path: none; }
+  .manifesto-caption { position: relative; inset: auto; margin-top: 6vh; }
+  .stack-panel { position: relative; height: auto; min-height: 80vh; }
+  .fan-orb { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) and (min-width: 900px) {
+  .fan-card:nth-child(1) { transform: translateX(-160%) rotateY(18deg); }
+  .fan-card:nth-child(2) { transform: translateX(-50%); }
+  .fan-card:nth-child(3) { transform: translateX(60%) rotateY(-18deg); }
+}

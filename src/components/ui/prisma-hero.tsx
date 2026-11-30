@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
+import { gsap, MOTION_OK, registerMotion, scrollToTarget, addIdle } from "../../lib/motion";
 import { LiquidButton } from "./liquid-glass-button";
 
 interface WordsPullUpProps {
@@ -37,6 +38,8 @@ export const WordsPullUp = ({ text, className = "", showAsterisk = false, style 
   );
 };
 
+const HERO_VIDEO = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260405_170732_8a9ccda6-5cff-4628-b164-059c500a2b41.mp4";
+
 const navItems = [
   { label: "About", href: "#about" },
   { label: "Rules & Regulations", href: "#rules" },
@@ -45,17 +48,51 @@ const navItems = [
 ];
 
 const PrismaHero = () => {
+  const heroRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // The poster frame paints instantly; the 13 MB video loads right away on
+  // desktop, but only after the page has settled on phones (and never on Save-Data).
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (nav.connection?.saveData) return;
+    const attach = () => { video.src = HERO_VIDEO; video.play().catch(() => {}); };
+    if (window.matchMedia("(min-width: 900px)").matches) { attach(); return; }
+    let t = 0;
+    const later = () => { t = window.setTimeout(attach, 1500); };
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
+    return () => { window.clearTimeout(t); window.removeEventListener("load", later); };
+  }, []);
+
+  // Scrolling away: the hero card shrinks, rounds and dims; the title drifts up.
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    registerMotion();
+    const mm = gsap.matchMedia();
+    addIdle(mm, MOTION_OK, () => {
+      const st = { trigger: hero, start: "top top", end: "bottom top", scrub: true };
+      gsap.to(hero.querySelector(".prisma-card"), { scale: 0.86, borderRadius: 48, filter: "brightness(0.45)", ease: "none", scrollTrigger: st });
+      gsap.to(hero.querySelector(".prisma-title"), { yPercent: -35, ease: "none", scrollTrigger: st });
+    });
+    return () => mm.revert();
+  }, []);
+
   return (
-    <section className="prisma-hero h-screen w-full" aria-labelledby="prisma-title">
-      <div className="relative h-full w-full overflow-hidden rounded-2xl md:rounded-[2rem]">
+    <section ref={heroRef} className="prisma-hero h-screen w-full" aria-labelledby="prisma-title">
+      <div className="prisma-card relative h-full w-full overflow-hidden rounded-2xl md:rounded-[2rem]">
         <video
-          autoPlay
+          ref={videoRef}
           loop
           muted
           playsInline
+          preload="none"
+          poster="/images/hero/hero-poster.webp"
           aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover"
-          src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260405_170732_8a9ccda6-5cff-4628-b164-059c500a2b41.mp4"
         />
         <div className="noise-overlay pointer-events-none absolute inset-0 opacity-[0.7] mix-blend-overlay" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
@@ -101,7 +138,7 @@ const PrismaHero = () => {
                 <LiquidButton
                   size="xl"
                   type="button"
-                  onClick={() => document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })}
+                  onClick={() => scrollToTarget("#about")}
                 >
                   Explore the event
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

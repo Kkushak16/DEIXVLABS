@@ -70,6 +70,10 @@ for (const route of routes) {
     html = setAttr(html, 'property="og:url"', abs);
   }
   html = html.replace('<!--faq-jsonld-->', route.faq ? faqJsonLd() : '');
+  if (route.url === '/') {
+    // Home only: the hero poster is the first big paint.
+    html = html.replace('</head>', '  <link rel="preload" as="image" href="/images/hero/hero-poster.webp" fetchpriority="high" />\n  </head>');
+  }
 
   const out = resolve(dist, route.file);
   await mkdir(dirname(out), { recursive: true });

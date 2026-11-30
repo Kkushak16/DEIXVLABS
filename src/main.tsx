@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './styles/fonts.css';
 import './styles/globals.css';
+import './styles/experience.css';
 
 const container = document.getElementById('root')!;
 const app = (

@@ -1,4 +1,26 @@
+import { useEffect, useRef } from 'react';
+import { gsap, MOTION_OK, registerMotion, addIdle } from '../lib/motion';
+
 export function Footer() {
+  const wordRef = useRef<HTMLDivElement>(null);
+
+  // The giant wordmark's letters rise into place as the footer arrives.
+  useEffect(() => {
+    const word = wordRef.current;
+    if (!word) return;
+    registerMotion();
+    const mm = gsap.matchMedia();
+    addIdle(mm, MOTION_OK, () => {
+      gsap.from(word.querySelectorAll('span'), {
+        yPercent: 100,
+        stagger: 0.06,
+        ease: 'none',
+        scrollTrigger: { trigger: word, start: 'top bottom', end: 'bottom bottom', scrub: 0.6 },
+      });
+    });
+    return () => mm.revert();
+  }, []);
+
   return (
     <footer className="site-footer">
       <section id="contact" className="coordinator-section" aria-labelledby="coordinator-title">
@@ -29,6 +51,9 @@ export function Footer() {
           <p className="typewriter-reveal"><a href="mailto:kushakdohare16@gmail.com">kushakdohare16@gmail.com</a><br /><a href="tel:+917819952826">+91 7819952826</a></p>
         </div>
       </section>
+      <div ref={wordRef} className="footer-wordmark" aria-hidden="true">
+        {'DEI×VLABS'.split('').map((c, i) => <span key={i}>{c}</span>)}
+      </div>
       <div className="footer-marquee" aria-hidden="true">
         <div className="footer-marquee-track">
           <div className="footer-marquee-group">

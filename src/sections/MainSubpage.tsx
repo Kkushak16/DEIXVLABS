@@ -1,107 +1,78 @@
-import { useEffect, useState } from "react";
-import { LiquidButton } from "../components/ui/liquid-glass-button";
-import { ParticleHero } from "../components/ui/animated-hero";
-import { ThemeWarpCarousel } from "../components/ThemeWarpCarousel";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import event from "../content/event.json";
 import faq from "../content/faq.json";
 import { HallOfFame } from "./HallOfFame";
+import { Manifesto } from "./experience/Manifesto";
+import { StackRules } from "./experience/StackRules";
+import { RoadmapTrack } from "./experience/RoadmapTrack";
+import { ThemeFan } from "./experience/ThemeFan";
+import { Statement } from "./experience/Statement";
+import { FinalCall } from "./experience/FinalCall";
+import { useScrollFx } from "../hooks/useScrollFx";
+import { ScrollTrigger, registerMotion, scrollState, DESKTOP } from "../lib/motion";
 
-const modules = [
-  {
-    label: "THEME 01",
-    tone: "gold",
-    title: "VIRTUAL LABS",
-    meta: "SYSTEM: REMOTE ACCESS",
-    text: "Explore remote-access science and engineering experiments built for the next generation of learners.",
-  },
-  {
-    label: "THEME 02",
-    tone: "cyan",
-    title: "ENGINEERED SIMULATIONS",
-    meta: "ENGINE: NEXT-GEN",
-    text: "Build working MVPs and prototypes that make complex concepts tangible, visual, and interactive.",
-  },
-  {
-    label: "THEME 03",
-    tone: "pink",
-    title: "COLLECTIVE IMPACT",
-    meta: "NETWORK: DEI × VLABS",
-    text: "Connect student creativity with societal needs through value-based education and innovation.",
-  },
-  { label: "THEME 04", tone: "gold", title: "", meta: "", text: "" },
-  { label: "THEME 05", tone: "cyan", title: "", meta: "", text: "" },
-  { label: "THEME 06", tone: "pink", title: "", meta: "", text: "" },
-];
+// The 3D scene is a separate chunk, fetched only on capable desktops.
+const ExperienceCanvas = lazy(() => import("../three/ExperienceCanvas"));
 
-const rules = [
-  {
-    title: "Team Size",
-    text: "1 - 4 Members per team.",
-  },
-  {
-    title: "Eligibility",
-    text: "Engineering & Science Students (UG / PG / Diploma).",
-  },
-  {
-    title: "Submission Requirement",
-    text: "Submission must be a working MVP (Minimum Viable Product) or Prototype.",
-  },
-  {
-    title: "Final Round",
-    text: "Offline Final Round at Dayalbagh Educational Institute, Agra.",
-  },
-];
-
-const judgingCriteria = [
-  { title: "Innovation & Creativity", percentage: 30 },
-  { title: "Technical Complexity", percentage: 30 },
-  { title: "UX & Interactivity", percentage: 25 },
-  { title: "Alignment to Theme", percentage: 15 },
-];
-
-const roadmap = [
-  {
-    date: "18 JAN",
-    title: "Registration Starts",
-    text: "Create your team (1-4 members). Start brainstorming ideas.",
-  },
-  {
-    date: "30 JAN",
-    title: "Submission Deadline",
-    text: "Last date to submit your Presentation & MVP prototype.",
-  },
-  {
-    date: "02 FEB",
-    title: "Shortlist Teams Announcement",
-    text: "10 Teams selected for the Final Round.",
-  },
-  {
-    date: "07 FEB",
-    title: "FINAL ROUND",
-    text: "Offline Hackathon @ Dayalbagh Educational Institute, Agra.",
-  },
-];
+function canShow3D() {
+  if (!window.matchMedia(DESKTOP).matches) return false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+  if (nav.connection?.saveData || (nav.deviceMemory && nav.deviceMemory < 4)) return false;
+  try {
+    return Boolean(document.createElement("canvas").getContext("webgl2"));
+  } catch {
+    return false;
+  }
+}
 
 export function MainSubpage() {
+  const rootRef = useRef<HTMLDivElement>(null);
   const [showWhatsApp, setShowWhatsApp] = useState(false);
+  const [load3D, setLoad3D] = useState(false);
+  const [active3D, setActive3D] = useState(false);
+
+  useScrollFx(rootRef);
 
   useEffect(() => {
-    const updateWhatsAppVisibility = () => {
-      const about = document.getElementById("about");
-      setShowWhatsApp(Boolean(about && window.scrollY >= about.offsetTop - window.innerHeight * 0.45));
-    };
+    const root = rootRef.current;
+    if (!root) return;
+    registerMotion();
+    // Page progress for the 3D scene, and whether the scene should render at all.
+    const st = ScrollTrigger.create({
+      trigger: root,
+      start: "top bottom",
+      end: "bottom top",
+      onUpdate: (self) => { scrollState.progress = self.progress; },
+      onToggle: (self) => setActive3D(self.isActive),
+    });
+    const onScroll = () => setShowWhatsApp(window.scrollY >= root.offsetTop - window.innerHeight * 0.45);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
 
-    updateWhatsAppVisibility();
-    window.addEventListener("scroll", updateWhatsAppVisibility, { passive: true });
-    return () => window.removeEventListener("scroll", updateWhatsAppVisibility);
+    // Start the 3D scene straight away: its one-off start-up cost then lands
+    // behind the intro preloader instead of interrupting the visitor's scroll.
+    let idleId = 0;
+    if (canShow3D()) idleId = window.setTimeout(() => setLoad3D(true), 50);
+    return () => {
+      st.kill();
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(idleId);
+    };
   }, []);
 
   return (
-    <ParticleHero particleCount={18} className="subpage-particle-hero">
-    <div id="about" className="main-subpage">
+    <div id="about" ref={rootRef} className="main-subpage xp">
+      {load3D && (
+        <Suspense fallback={null}>
+          <ExperienceCanvas active={active3D} />
+        </Suspense>
+      )}
+
       {showWhatsApp && (
         <a
           className="whatsapp-float"
-          href="https://chat.whatsapp.com/FsOx0xuBo1Q5Ww0u9N9czq"
+          href={event.whatsapp}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Join the DEI x VLABS WhatsApp community"
@@ -112,153 +83,90 @@ export function MainSubpage() {
           <span>Join community</span>
         </a>
       )}
-      <section className="subpage-intro">
-        <div className="subpage-grid" aria-hidden="true" />
-        <div className="subpage-intro-copy">
-           <h2><span>READY FOR</span><strong>VLABS HACKATHON 2026?</strong></h2>
-          <div className="subpage-about-grid">
-            <article className="subpage-about-card">
-              <p className="subpage-eyebrow">ABOUT DAYALBAGH EDUCATIONAL INSTITUTE</p>
-               <p className="typewriter-reveal">Dayalbagh Educational Institute (Deemed to be University) is a pioneer in value-based education and innovation. Renowned for its unique work-study ethos and excellence in engineering and science, Dayalbagh Educational Institute stands as a beacon of holistic education in India.</p>
-               <p className="typewriter-reveal">Hosting this hackathon, Dayalbagh Educational Institute continues its legacy of integrating technology with societal needs, fostering a culture of &quot;Excellence with Relevance.&quot;</p>
-              <LiquidButton
-                size="default"
-                type="button"
-                onClick={() => window.open("https://www.dei.ac.in/dei/", "_blank", "noopener,noreferrer")}
-              >
-                KNOW MORE ↗
-              </LiquidButton>
-            </article>
-            <article className="subpage-about-card">
-              <p className="subpage-eyebrow">ABOUT VIRTUAL LABS</p>
-               <p className="typewriter-reveal">An initiative of the Ministry of Education (MoE), Govt. of India, under the National Mission on Education through ICT.</p>
-               <p className="typewriter-reveal">Virtual Labs provide remote-access to Labs in various disciplines of Science and Engineering. This hackathon aims to expand this repository with student-driven, next-gen simulations.</p>
-              <LiquidButton
-                size="default"
-                type="button"
-                onClick={() => window.open("https://www.vlab.co.in/participating-institute-dayalbagh", "_blank", "noopener,noreferrer")}
-              >
-                VISIT VIRTUAL LABS ↗
-              </LiquidButton>
-            </article>
-          </div>
-        </div>
-      </section>
 
-      <section id="rules" className="rules-criteria" aria-label="Rules and judging criteria">
-        <div className="rules-panel">
-          <p className="subpage-eyebrow">EVENT FRAMEWORK</p>
-           <h2 className="typewriter-reveal">RULES &amp; REGULATIONS</h2>
-          <div className="rules-list">
-            {rules.map((rule, index) => (
-              <article className="rule-item" key={rule.title}>
-                <span className="rule-number">0{index + 1}</span>
-                <div>
-                   <h3 className="typewriter-reveal">{rule.title}</h3>
-                   <p className="typewriter-reveal">{rule.text}</p>
-                  {rule.title === "Submission Requirement" && (
-                    <LiquidButton
-                      size="default"
-                      type="button"
-                      onClick={() => window.open("https://docs.google.com/presentation/d/1xsGpDGqBC6Et0Otsl-jSV17u2p3wk4jfxN6bo7CoYSA/edit?slide=id.g3ba9b95d69f_0_0#slide=id.g3ba9b95d69f_0_0", "_blank", "noopener,noreferrer")}
-                    >
-                      Download PPT Template ↗
-                    </LiquidButton>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-        <div className="criteria-panel">
-          <p className="subpage-eyebrow">EVALUATION MATRIX</p>
-          <h2>JUDGING CRITERIA</h2>
-          <div className="criteria-list">
-            {judgingCriteria.map((criterion) => (
-              <div className="criterion" key={criterion.title}>
-                <div className="criterion-label">
-                  <span>{criterion.title}</span>
-                  <strong>{criterion.percentage}%</strong>
-                </div>
-                <div className="criterion-track" aria-hidden="true">
-                  <span style={{ width: `${criterion.percentage}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Manifesto />
 
-      <section className="roadmap-section" aria-labelledby="roadmap-title">
-        <div className="roadmap-heading">
-          <p className="subpage-eyebrow typewriter-reveal">YOUR EVENT JOURNEY</p>
-          <h2 id="roadmap-title" className="typewriter-reveal">EVENT ROADMAP</h2>
-        </div>
-        <div className="roadmap-3d">
-          {roadmap.map((step, index) => (
-            <article className="roadmap-step-3d" key={step.title}>
-              <span className="roadmap-date typewriter-reveal">{step.date}</span>
-              <div className="roadmap-node" aria-hidden="true">{String(index + 1).padStart(2, "0")}</div>
-              <h3 className="typewriter-reveal">{step.title}</h3>
-              <p className="typewriter-reveal">{step.text}</p>
+      <section className="xp-about" aria-labelledby="about-title">
+        <h2 id="about-title" className="xp-title xp-title-center" data-split>Ready for VLABS Hackathon 2026?</h2>
+        <div className="xp-about-grid">
+          {event.about.map((card) => (
+            <article className="xp-card" key={card.eyebrow} data-reveal>
+              <p className="xp-eyebrow">{card.eyebrow}</p>
+              {card.paragraphs.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
+              <a className="xp-btn" href={card.cta.href} target="_blank" rel="noopener noreferrer">
+                {card.cta.label} <span aria-hidden="true">↗</span><span className="sr-only"> (opens in new tab)</span>
+              </a>
             </article>
           ))}
         </div>
       </section>
 
-      <section id="modules" className="module-deck">
-        <div className="module-heading">
-          <div>
-            <p className="subpage-eyebrow">&nbsp;</p>
-            <h2>THEMES</h2>
-          </div>
-          <p>Deploy your strongest ideas into an evolving ecosystem of science, technology, and student-led innovation.</p>
+      <StackRules />
+
+      <section className="xp-judging" aria-labelledby="judging-title">
+        <div className="xp-judging-head">
+          <p className="xp-eyebrow" data-reveal>Evaluation matrix</p>
+          <h2 id="judging-title" className="xp-title" data-split>Judging Criteria</h2>
         </div>
-        <ThemeWarpCarousel cards={modules.filter((module) => module.title)} />
+        <ul className="xp-judging-list">
+          {event.judging.map((c) => (
+            <li key={c.title} data-reveal>
+              <span className="xp-judging-pct"><span data-count={c.percentage}>{c.percentage}</span>%</span>
+              <span className="xp-judging-name">{c.title}</span>
+              <span className="xp-judging-bar" aria-hidden="true"><i style={{ width: `${c.percentage * 3}%` }} /></span>
+            </li>
+          ))}
+        </ul>
       </section>
-      <section className="rewards-section" aria-labelledby="rewards-title">
-        <div className="rewards-heading">
-          <p className="subpage-eyebrow">RECOGNITION // OPPORTUNITY</p>
-          <h2 id="rewards-title">REWARDS</h2>
-        </div>
-        <div className="rewards-grid">
-          <article className="reward-card reward-feature">
-            <p className="reward-label">TOP 3 TEAMS</p>
-            <h3>Prestigious Internship Opportunity in VLabs</h3>
-            <p className="reward-muted">Stipend Per Month</p>
-            <strong>₹15,000</strong>
-            <p className="reward-muted">at</p>
-            <p><b>Vlabs (MoE, India)</b><br />For Each Student in the Top 3 Teams</p>
+
+      <RoadmapTrack />
+      <ThemeFan />
+      <Statement />
+
+      <section className="xp-rewards" aria-labelledby="rewards-title">
+        <p className="xp-eyebrow" data-reveal>Recognition // Opportunity</p>
+        <h2 id="rewards-title" className="xp-title" data-split>Rewards</h2>
+        <div className="xp-rewards-grid">
+          <article className="xp-card xp-reward-feature" data-reveal>
+            <p className="xp-eyebrow">{event.rewards.internship.label}</p>
+            <h3>{event.rewards.internship.title}</h3>
+            <p className="xp-reward-amount">
+              ₹<span data-count={event.rewards.internship.amount}>{event.rewards.internship.amount.toLocaleString("en-IN")}</span>
+              <small>/month</small>
+            </p>
+            <p className="xp-muted">{event.rewards.internship.per} at <b>{event.rewards.internship.where}</b></p>
+            <p>{event.rewards.internship.who}</p>
           </article>
-          <article className="reward-card">
-            <p className="reward-label">CERTIFICATES</p>
-            <h3>For all Shortlisted Teams</h3>
-            <p className="reward-muted">Elite Finalists</p>
-            <div className="reward-stat">10 Teams Shortlisted for Final Round</div>
+          <article className="xp-card" data-reveal>
+            <p className="xp-eyebrow">{event.rewards.certificates.label}</p>
+            <h3>{event.rewards.certificates.title}</h3>
+            <p className="xp-reward-stat">{event.rewards.certificates.stat}</p>
           </article>
-          <article className="reward-card">
-            <p className="reward-label">NETWORKING</p>
-            <h3>Connect with like minded people.</h3>
-            <div className="reward-network-lines" aria-hidden="true"><span /><span /><span /></div>
+          <article className="xp-card" data-reveal>
+            <p className="xp-eyebrow">{event.rewards.networking.label}</p>
+            <h3>{event.rewards.networking.title}</h3>
+            <div className="xp-network" aria-hidden="true"><span /><span /><span /></div>
           </article>
         </div>
       </section>
+
       <section id="faq" className="faq-section" aria-labelledby="faq-title">
         <div className="faq-heading">
-          <p className="subpage-eyebrow">QUESTIONS // ANSWERS</p>
-          <h2 id="faq-title">FAQ</h2>
+          <p className="xp-eyebrow" data-reveal>Questions // Answers</p>
+          <h2 id="faq-title" className="xp-title" data-split>FAQ</h2>
         </div>
         <div className="faq-list">
           {faq.map((item) => (
-            <details className="faq-item" key={item.q}>
+            <details className="faq-item" key={item.q} data-reveal>
               <summary>{item.q}</summary>
               <p>{item.a}</p>
             </details>
           ))}
         </div>
       </section>
+
       <HallOfFame />
+      <FinalCall />
     </div>
-    </ParticleHero>
   );
 }

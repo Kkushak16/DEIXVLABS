@@ -4,6 +4,7 @@ import { Nav } from './components/Nav';
 import { Footer } from './components/Footer';
 import { GastlyCursor } from './components/GastlyCursor';
 import { SmoothScroll } from './components/SmoothScroll';
+import { Preloader } from './components/Preloader';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
 
@@ -16,6 +17,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <Preloader />
       {showNav && <Nav />}
       <main>
         <Routes>
