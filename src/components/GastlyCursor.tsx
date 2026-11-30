@@ -1,105 +1,193 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
-// Spline scene: a Pokeball that follows the mouse and a Gastly that follows
-// the Pokeball (Follow / LookAt events authored in the scene). Self-hosted
-// copy of https://prod.spline.design/Wb8cYDF0sSCy-3kP/scene.splinecode.
-const SCENE_URL = '/gastly.splinecode';
+// A Pokéball cursor (CSS cursor images in public/cursors) with a hand-drawn
+// Gastly that floats after it. Built without Spline: no 3D runtime, no
+// watermark, and we decide where Gastly goes.
+//
+// When the pointer is over text, Gastly moves to the nearest blank side of
+// that text block so it never covers what the visitor is reading.
 
-// Never start the 3D runtime sooner than this after the page has loaded, so
-// the hero video and intro animations get the main thread to themselves.
-const MIN_DELAY_AFTER_LOAD_MS = 1200;
+const SIZE = 96; // Gastly box in px (aura included)
+const HALF = SIZE / 2;
+const GAP = 18; // space kept between Gastly and the text it avoids
+const EDGE = 8; // keep Gastly this far inside the viewport
+const TRAIL = { x: -78, y: -64 }; // resting offset from the pointer
+const TEXT_SELECTOR =
+  'h1, h2, h3, h4, h5, h6, p, li, a, button, summary, label, blockquote, figcaption, dt, dd, td, th';
 
-/**
- * Full-screen, click-through overlay that plays the Gastly scene as the
- * mouse cursor. Desktop mice only: touch devices and users who prefer
- * reduced motion keep the normal cursor and never download the runtime.
- *
- * To keep the opening smooth, the runtime starts only after the page has
- * loaded, the browser is idle, and the visitor has moved the mouse. The
- * canvas stays invisible until the scene is ready (no black flash), then
- * fades in and takes over from the native cursor.
- */
+type Rect = { left: number; top: number; right: number; bottom: number };
+
+const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
+
+/** Area of overlap between Gastly's box at (x, y) and a rect. */
+function overlap(x: number, y: number, r: Rect) {
+  const w = Math.min(x + HALF, r.right) - Math.max(x - HALF, r.left);
+  const h = Math.min(y + HALF, r.bottom) - Math.max(y - HALF, r.top);
+  return w > 0 && h > 0 ? w * h : 0;
+}
+
+/** The text block under the pointer, if any. */
+function textBlockAt(x: number, y: number): Rect | null {
+  const el = document.elementFromPoint(x, y)?.closest(TEXT_SELECTOR);
+  if (!el || !el.textContent?.trim()) return null;
+  const r = el.getBoundingClientRect();
+  return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+}
+
+/** True if Gastly's body at (x, y) would sit on top of any text. */
+function coversText(x: number, y: number) {
+  const r = HALF * 0.55; // the visible body, not the faint aura
+  return [[0, 0], [-r, -r], [r, -r], [-r, r], [r, r]].some(([dx, dy]) => textBlockAt(x + dx, y + dy));
+}
+
+/** Where Gastly should float for a given pointer position. */
+function targetFor(px: number, py: number) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const fit = (x: number, y: number) => ({
+    x: clamp(x, HALF + EDGE, vw - HALF - EDGE),
+    y: clamp(y, HALF + EDGE, vh - HALF - EDGE),
+  });
+
+  const block = textBlockAt(px, py);
+  if (!block) {
+    // Pointer on a blank area: trail up-left, or the first nearby spot
+    // around the pointer that has no text under it.
+    const spots = [
+      [TRAIL.x, TRAIL.y], [-TRAIL.x, TRAIL.y], [TRAIL.x, -TRAIL.y], [-TRAIL.x, -TRAIL.y],
+      [0, -110], [0, 110], [-130, 0], [130, 0],
+    ].map(([ox, oy]) => fit(px + ox, py + oy));
+    return spots.find((s) => !coversText(s.x, s.y)) ?? spots[0];
+  }
+
+  // Pointer on text: try each blank side of that text block. Prefer spots
+  // that cover no text at all, then the one closest to the pointer.
+  const candidates = [
+    fit(block.left - GAP - HALF, py),
+    fit(block.right + GAP + HALF, py),
+    fit(px, block.top - GAP - HALF),
+    fit(px, block.bottom + GAP + HALF),
+  ];
+  let best = candidates[0];
+  let bestScore = Infinity;
+  for (const c of candidates) {
+    const score =
+      overlap(c.x, c.y, block) * 1000 + (coversText(c.x, c.y) ? 5000 : 0) + Math.hypot(c.x - px, c.y - py);
+    if (score < bestScore) {
+      bestScore = score;
+      best = c;
+    }
+  }
+  return best;
+}
+
 export function GastlyCursor() {
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const pupilsRef = useRef<SVGGElement>(null);
+
   useEffect(() => {
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const root = document.documentElement;
+    root.classList.add('gastly-cursor-active'); // Pokéball cursor
+
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!finePointer.matches || reducedMotion.matches) return;
+    const ghost = ghostRef.current;
+    if (!ghost || reducedMotion.matches) {
+      return () => root.classList.remove('gastly-cursor-active');
+    }
 
-    let disposed = false;
-    let app: { dispose(): void; stop(): void; play(): void } | null = null;
-    const timers: number[] = [];
-    const canvas = document.createElement('canvas');
-    canvas.className = 'gastly-cursor-canvas';
-    canvas.setAttribute('aria-hidden', 'true');
+    const pointer = { x: -1, y: -1 };
+    const pos = { x: -1, y: -1 };
+    let target = { x: 0, y: 0 };
+    let dirty = false;
+    let frame = 0;
+    let last = 0;
 
-    const fail = () => {
-      document.documentElement.classList.remove('gastly-cursor-active');
-      canvas.remove();
+    const tick = (now: number) => {
+      const dt = last ? Math.min(now - last, 64) : 16;
+      last = now;
+      if (dirty) {
+        target = targetFor(pointer.x, pointer.y);
+        dirty = false;
+      }
+      if (pos.x < 0) {
+        pos.x = target.x;
+        pos.y = target.y;
+      }
+      // Frame-rate independent easing towards the target.
+      const k = 1 - Math.pow(1 - 0.14, dt / 16.7);
+      pos.x += (target.x - pos.x) * k;
+      pos.y += (target.y - pos.y) * k;
+      ghost.style.transform = `translate3d(${pos.x - HALF}px, ${pos.y - HALF}px, 0)`;
+
+      // Eyes follow the Pokéball.
+      const dx = pointer.x - pos.x;
+      const dy = pointer.y - pos.y;
+      const d = Math.hypot(dx, dy) || 1;
+      pupilsRef.current?.setAttribute('transform', `translate(${(dx / d) * 3} ${(dy / d) * 3})`);
+
+      if (Math.abs(target.x - pos.x) > 0.3 || Math.abs(target.y - pos.y) > 0.3 || dirty) {
+        frame = requestAnimationFrame(tick);
+      } else {
+        frame = 0;
+        last = 0;
+      }
+    };
+    const wake = () => {
+      dirty = true;
+      if (!frame) frame = requestAnimationFrame(tick);
     };
 
-    const start = async () => {
-      // WebGPU only. On the WebGL backend this scene's shaders compile
-      // synchronously and freeze the page for 2-3 s (measured); WebGPU
-      // compiles them with stalls of ~0.2 s. Browsers without a WebGPU
-      // adapter keep the normal cursor instead of freezing.
-      const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-      const adapter = gpu ? await gpu.requestAdapter().catch(() => null) : null;
-      if (!adapter || disposed) return;
-
-      const { Application } = await import('@splinetool/runtime');
-      if (disposed) return;
-      document.body.appendChild(canvas);
-      const spline = new Application(canvas, { renderer: 'webgpu' });
-      app = spline;
-      await spline.load(SCENE_URL);
-      if (disposed) return;
-      // The scene is exported with a black backdrop; clear it so the site shows through.
-      spline.setBackgroundColor('rgba(0, 0, 0, 0)');
-      spline.setGlobalEvents(true);
-      // Reveal on the next frame, once the transparent background has rendered.
-      requestAnimationFrame(() => {
-        if (disposed) return;
-        canvas.classList.add('is-ready');
-        document.documentElement.classList.add('gastly-cursor-active');
-      });
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      ghost.classList.add('is-visible');
+      wake();
     };
-
-    const idle = (cb: () => void) => {
-      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(cb, { timeout: 3000 });
-      else setTimeout(cb, 300);
+    const onLeave = (e: MouseEvent) => {
+      if (!e.relatedTarget) ghost.classList.remove('is-visible');
     };
+    // Scrolling changes what is under a still pointer.
+    const onScroll = () => { if (pointer.x >= 0) wake(); };
 
-    // Start on the first mouse movement after load + a short settle delay.
-    const onFirstMove = () => {
-      window.removeEventListener('pointermove', onFirstMove);
-      idle(() => { if (!disposed) start().catch(fail); });
-    };
-    const arm = () => {
-      timers.push(window.setTimeout(() => {
-        if (!disposed) window.addEventListener('pointermove', onFirstMove, { passive: true });
-      }, MIN_DELAY_AFTER_LOAD_MS));
-    };
-    if (document.readyState === 'complete') arm();
-    else window.addEventListener('load', arm, { once: true });
-
-    // Stop rendering while the tab is hidden.
-    const onVisibility = () => {
-      if (!app) return;
-      if (document.hidden) app.stop();
-      else app.play();
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('mouseout', onLeave);
     return () => {
-      disposed = true;
-      timers.forEach((t) => window.clearTimeout(t));
-      window.removeEventListener('load', arm);
-      window.removeEventListener('pointermove', onFirstMove);
-      document.removeEventListener('visibilitychange', onVisibility);
-      app?.dispose();
-      fail();
+      cancelAnimationFrame(frame);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('mouseout', onLeave);
+      root.classList.remove('gastly-cursor-active');
     };
   }, []);
 
-  return null;
+  return (
+    <div ref={ghostRef} className="gastly" aria-hidden="true">
+      <div className="gastly-float">
+        <span className="gastly-aura" />
+        <svg className="gastly-body" viewBox="0 0 100 100" width="62" height="62">
+          <defs>
+            <radialGradient id="gastly-skin" cx="0.38" cy="0.32" r="0.75">
+              <stop offset="0" stopColor="#4a3a5c" />
+              <stop offset="0.55" stopColor="#1c1526" />
+              <stop offset="1" stopColor="#07050b" />
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="40" fill="url(#gastly-skin)" stroke="#2a1f38" strokeWidth="1.5" />
+          {/* angry eyes */}
+          <path d="M20 38 L45 49 Q42 62 31 61 Q19 57 20 38 Z" fill="#f5f3f7" />
+          <path d="M80 38 L55 49 Q58 62 69 61 Q81 57 80 38 Z" fill="#f5f3f7" />
+          <g ref={pupilsRef}>
+            <ellipse cx="34" cy="53" rx="2.6" ry="3.6" fill="#120d18" />
+            <ellipse cx="66" cy="53" rx="2.6" ry="3.6" fill="#120d18" />
+          </g>
+          {/* grin with fangs */}
+          <path d="M30 68 Q50 86 70 68 Q50 78 30 68 Z" fill="#6b2337" />
+          <path d="M36 70.5 L39 77 L41.5 72.5 Z M64 70.5 L61 77 L58.5 72.5 Z" fill="#f5f3f7" />
+        </svg>
+      </div>
+    </div>
+  );
 }

@@ -55,6 +55,37 @@ function UpcomingPanel({ year }: { year: Year }) {
   );
 }
 
+function ShortlistedTeams({ year, teams }: { year: string; teams: { team: string; name: string }[] }) {
+  const [open, setOpen] = useState(false);
+  const listId = `hof-shortlist-${year}`;
+
+  return (
+    <div className="hof-shortlist">
+      <button
+        type="button"
+        className={`hof-shortlist-toggle ${open ? 'is-open' : ''}`}
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((o) => !o)}
+      >
+        Shortlisted Teams
+        <span className="hof-shortlist-count">{teams.length}</span>
+        <span className="hof-shortlist-chevron" aria-hidden="true">▾</span>
+      </button>
+      {/* Kept in the HTML while closed so search engines can still read it. */}
+      <ol id={listId} className="hof-shortlist-grid" hidden={!open}>
+        {teams.map((entry, index) => (
+          <li key={entry.team} className="hof-shortlist-item" style={{ animationDelay: `${Math.min(index, 12) * 30}ms` }}>
+            <span className="hof-shortlist-number">{String(index + 1).padStart(2, '0')}</span>
+            <span className="hof-shortlist-team">{entry.team}</span>
+            <span className="hof-shortlist-name">{entry.name}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export function HallOfFame() {
   const years = hallOfFame.years;
   const [active, setActive] = useState(0);
@@ -72,7 +103,6 @@ export function HallOfFame() {
 
   return (
     <section id="hall-of-fame" className="hall-of-fame" aria-labelledby="hall-of-fame-title">
-      <p className="subpage-eyebrow">ARCHIVE // PAST CHAMPIONS</p>
       <h2 id="hall-of-fame-title">HALL OF FAME</h2>
 
       <div className="hof-tabs" role="tablist" aria-label="Hall of Fame year" onKeyDown={onKeyDown}>
@@ -104,9 +134,14 @@ export function HallOfFame() {
           hidden={active !== index}
         >
           {'teams' in year && year.teams ? (
-            <div className="hof-podium">
-              {year.teams.map((team) => <WinnerCard key={team.team} team={team} />)}
-            </div>
+            <>
+              <div className="hof-podium">
+                {year.teams.map((team) => <WinnerCard key={team.team} team={team} />)}
+              </div>
+              {'shortlisted' in year && year.shortlisted && (
+                <ShortlistedTeams year={year.year} teams={year.shortlisted} />
+              )}
+            </>
           ) : (
             <UpcomingPanel year={year} />
           )}

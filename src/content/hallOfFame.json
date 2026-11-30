@@ -10,7 +10,12 @@
           "team": "Team BugBusters",
           "institute": "Jaypee Institute of Information Technology, Noida",
           "project": "Open Innovation (Modern Physics Virtual Lab)",
-          "members": ["Hridesh Srivastava", "Kripa Bansal", "Nupur Bubna", "Kashish"],
+          "members": [
+            "Hridesh Srivastava",
+            "Kripa Bansal",
+            "Nupur Bubna",
+            "Kashish"
+          ],
           "photos": [
             {
               "src": "/images/hall-of-fame/2025-bugbusters-presenting.webp",
@@ -28,7 +33,12 @@
           "team": "Team ProtoMinds",
           "institute": "Dayalbagh Educational Institute, Agra",
           "project": "Crop water stress simulation & adaptive irrigation scheduler (Field scale)",
-          "members": ["Priyanshu Kumar", "Arjun Pal", "Raj Shrivas", "Shivansh"],
+          "members": [
+            "Priyanshu Kumar",
+            "Arjun Pal",
+            "Raj Shrivas",
+            "Shivansh"
+          ],
           "photos": [
             {
               "src": "/images/hall-of-fame/2025-protominds-team.webp",
@@ -46,7 +56,12 @@
           "team": "Team Daruka-X",
           "institute": "City Engineering College, Bangalore",
           "project": "Open Innovation (Virtual lab for intelligent firefighting robot)",
-          "members": ["Ajith P", "Amith H M", "Anusha", "Reshika S"],
+          "members": [
+            "Ajith P",
+            "Amith H M",
+            "Anusha",
+            "Reshika S"
+          ],
           "photos": [
             {
               "src": "/images/hall-of-fame/2025-daruka-x-team.webp",
@@ -57,6 +72,88 @@
               "alt": "Team Daruka-X presenting their firefighting robot virtual lab to the judges"
             }
           ]
+        }
+      ],
+      "shortlisted": [
+        {
+          "team": "Bug Busters",
+          "name": "Hridesh Srivastava"
+        },
+        {
+          "team": "ProtoMinds",
+          "name": "Priyanshu Kumar"
+        },
+        {
+          "team": "DARUKA-X",
+          "name": "Ajith P"
+        },
+        {
+          "team": "Sahayog",
+          "name": "Ansh Sengar"
+        },
+        {
+          "team": "AlgoVista",
+          "name": "Aatifa Rizvi"
+        },
+        {
+          "team": "AITIANS",
+          "name": "Abhay Singh"
+        },
+        {
+          "team": "Code Bots",
+          "name": "Arya Sharma"
+        },
+        {
+          "team": "Kairos",
+          "name": "Vikas Kumar"
+        },
+        {
+          "team": "Solo Script",
+          "name": "Ankana Sadhukhan"
+        },
+        {
+          "team": "Sudo_Coders",
+          "name": "Bhanu Saran"
+        },
+        {
+          "team": "AVIATORS",
+          "name": "Arsh Satsangi"
+        },
+        {
+          "team": "Team VGRASS",
+          "name": "Sambhav Jain"
+        },
+        {
+          "team": "555",
+          "name": "Vasu Choudhari"
+        },
+        {
+          "team": "pr0ud",
+          "name": "Shreyansh Singh"
+        },
+        {
+          "team": "ELARA",
+          "name": "Abhishek"
+        },
+        {
+          "team": "Sudharshana",
+          "name": "Aryan Pundhir"
+        },
+        {
+          "team": "SoleXTechTitans",
+          "name": "Sushant Mahour"
+        },
+        {
+          "team": "PPOFINDERS",
+          "name": "Aditya Vishal Jain"
+        },
+        {
+          "team": "Algo Builders",
+          "name": "Saksham Yadav"
+        },
+        {
+          "team": "KaalNemi",
+          "name": "Vivek Sharma"
         }
       ]
     },
